@@ -11,7 +11,8 @@ import {
   Perfil, 
   LogAuditoria,
   IndicadoresDashboard,
-  DocumentoSocial
+  DocumentoSocial,
+  InstituicaoConfig
 } from '../types';
 
 import { 
@@ -40,7 +41,8 @@ const STORAGE_KEYS = {
   PERFIS: 'sigeca_camp_perfis_v1',
   LOGS: 'sigeca_camp_logs_v1',
   DOCUMENTOS: 'sigeca_camp_documentos_v1',
-  CURRENT_USER: 'sigeca_camp_current_user_v1'
+  CURRENT_USER: 'sigeca_camp_current_user_v1',
+  INSTITUICAO: 'sigeca_camp_instituicao_v1'
 };
 
 class StorageService {
@@ -392,9 +394,51 @@ class StorageService {
     this.logAuditoria('Segurança & Usuários', index !== -1 ? 'EDICAO' : 'CRIACAO', 'seguranca.usuarios', usuario.id, `Usuário salvo: ${usuario.nome} - Perfil: ${usuario.perfil}`);
   }
 
+  deleteUsuario(id: string): void {
+    const list = this.getUsuarios();
+    const target = list.find(u => u.id === id);
+    const filtered = list.filter(u => u.id !== id);
+    this.setStored(STORAGE_KEYS.USUARIOS, filtered);
+    if (target) {
+      this.logAuditoria('Segurança & Usuários', 'EXCLUSAO', 'seguranca.usuarios', id, `Usuário excluído: ${target.nome}`);
+    }
+  }
+
   getPerfis(): Perfil[] {
     return this.getStored<Perfil[]>(STORAGE_KEYS.PERFIS, INITIAL_PERFIS);
   }
+
+  savePerfil(perfil: Perfil): void {
+    const list = this.getPerfis();
+    const index = list.findIndex(p => p.id === perfil.id || p.nome === perfil.nome);
+    if (index !== -1) {
+      list[index] = perfil;
+    } else {
+      list.push(perfil);
+    }
+    this.setStored(STORAGE_KEYS.PERFIS, list);
+    this.logAuditoria('Administração', 'EDICAO', 'seguranca.perfis', perfil.id, `Permissões do perfil ${perfil.nome} atualizadas.`);
+  }
+
+  getInstituicao(): InstituicaoConfig {
+    const defaultInst: InstituicaoConfig = {
+      nome: 'CAMP Santo André',
+      razaoSocial: 'Centro de Formação e Apoio Socioeducativo CAMP Santo André',
+      cnpj: '55.234.111/0001-88',
+      endereco: 'Rua Senador Fláquer, 350 - Centro, Santo André - SP',
+      telefone: '(11) 4433-2200',
+      email: 'contato@campsantoandre.org.br',
+      responsavelLegal: 'Diretoria Executiva / Assistência Social',
+      logoUrl: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=150'
+    };
+    return this.getStored<InstituicaoConfig>(STORAGE_KEYS.INSTITUICAO, defaultInst);
+  }
+
+  saveInstituicao(config: InstituicaoConfig): void {
+    this.setStored(STORAGE_KEYS.INSTITUICAO, config);
+    this.logAuditoria('Administração', 'EDICAO', 'configuracao.instituicao', 'inst-01', `Dados institucionais atualizados: ${config.nome}`);
+  }
+
 
   // --- Documentos ---
   getDocumentos(): DocumentoSocial[] {

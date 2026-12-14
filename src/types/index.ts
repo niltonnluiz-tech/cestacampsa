@@ -247,3 +247,15 @@ export interface IndicadoresDashboard {
   };
   historicoMensal: Array<{ mes: string; total: number }>;
 }
+
+export interface InstituicaoConfig {
+  nome: string;
+  razaoSocial: string;
+  cnpj: string;
+  endereco: string;
+  telefone: string;
+  email: string;
+  responsavelLegal: string;
+  logoUrl: string;
+}
+

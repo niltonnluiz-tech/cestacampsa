@@ -245,20 +245,38 @@ export const Header: React.FC<HeaderProps> = ({
                     })}
                   </div>
 
-                  <div className="pt-2 mt-1 border-t border-slate-100 flex items-center justify-between px-1">
+                  <div className="pt-2 mt-1 border-t border-slate-100 flex flex-col gap-1.5 px-1">
                     <button
-                      onClick={handleResetData}
-                      className="flex items-center gap-1 text-[11px] text-slate-500 hover:text-red-600 transition-colors p-1"
-                      title="Restaurar dados iniciais"
+                      onClick={() => {
+                        const newUrl = prompt('Digite a URL da sua nova foto de perfil (Avatar):', currentUser.avatarUrl || '');
+                        if (newUrl !== null) {
+                          const updated = { ...currentUser, avatarUrl: newUrl.trim() || currentUser.avatarUrl };
+                          storageService.saveUsuario(updated);
+                          onUserChange(updated);
+                          setShowUserMenu(false);
+                          onRefresh();
+                        }
+                      }}
+                      className="w-full text-left text-xs text-blue-800 hover:bg-blue-50 px-2 py-1.5 rounded-lg font-medium transition-colors flex items-center gap-1.5"
                     >
-                      <RotateCcw className="w-3.5 h-3.5" />
-                      <span>Restaurar Base</span>
+                      <span>📷 Alterar Minha Foto de Perfil</span>
                     </button>
-                    {resetSuccess && (
-                      <span className="text-[11px] text-emerald-600 font-medium">
-                        Dados restaurados!
-                      </span>
-                    )}
+
+                    <div className="flex items-center justify-between pt-1 border-t border-slate-100">
+                      <button
+                        onClick={handleResetData}
+                        className="flex items-center gap-1 text-[11px] text-slate-500 hover:text-red-600 transition-colors p-1"
+                        title="Restaurar dados iniciais"
+                      >
+                        <RotateCcw className="w-3.5 h-3.5" />
+                        <span>Restaurar Base</span>
+                      </button>
+                      {resetSuccess && (
+                        <span className="text-[11px] text-emerald-600 font-medium">
+                          Dados restaurados!
+                        </span>
+                      )}
+                    </div>
                   </div>
                 </div>
               )}
