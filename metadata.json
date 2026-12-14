@@ -1,0 +1,6 @@
+{
+  "name": "SIGECA - CAMP Santo André",
+  "description": "Sistema de Gestão e Acompanhamento da Distribuição de Cestas de Alimentos e Avaliação Social da entidade CAMP Santo André.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
