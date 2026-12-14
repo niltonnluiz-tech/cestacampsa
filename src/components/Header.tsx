@@ -177,20 +177,14 @@ export const Header: React.FC<HeaderProps> = ({
             </div>
 
             {/* Current User Switcher Dropdown */}
-            <div className="relative">
+             <div className="relative">
               <button
                 onClick={() => setShowUserMenu(!showUserMenu)}
                 className="flex items-center gap-2.5 p-1.5 pr-3 rounded-xl border border-slate-200 hover:bg-slate-50 transition-all text-left"
               >
-                <img
-                  src={currentUser.avatarUrl || 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=150'}
-                  alt={currentUser.nome}
-                  className="w-8 h-8 rounded-lg object-cover ring-1 ring-slate-200"
-                  referrerPolicy="no-referrer"
-                />
-                <div className="hidden sm:block">
+                <div>
                   <div className="text-xs font-bold text-slate-800 leading-tight">
-                    {currentUser.nome.split(' ')[0]} {currentUser.nome.split(' ')[1] || ''}
+                    {currentUser.nome}
                   </div>
                   <div className="flex items-center gap-1 mt-0.5">
                     <span className={`text-[10px] font-medium px-1.5 py-0.2 rounded border ${getRoleBadgeColor(currentUser.perfil)}`}>
@@ -225,17 +219,9 @@ export const Header: React.FC<HeaderProps> = ({
                               : 'hover:bg-slate-50 text-slate-700'
                           }`}
                         >
-                          <div className="flex items-center gap-2.5">
-                            <img 
-                              src={u.avatarUrl} 
-                              alt={u.nome} 
-                              className="w-7 h-7 rounded-md object-cover" 
-                              referrerPolicy="no-referrer"
-                            />
-                            <div>
-                              <p className="text-slate-800 font-medium">{u.nome}</p>
-                              <p className="text-[11px] text-slate-500">{u.cargo}</p>
-                            </div>
+                          <div>
+                            <p className="text-slate-800 font-medium">{u.nome}</p>
+                            <p className="text-[11px] text-slate-500">{u.cargo}</p>
                           </div>
                           <span className={`text-[10px] px-1.5 py-0.5 rounded border ${getRoleBadgeColor(u.perfil)}`}>
                             {u.perfil}
@@ -245,38 +231,20 @@ export const Header: React.FC<HeaderProps> = ({
                     })}
                   </div>
 
-                  <div className="pt-2 mt-1 border-t border-slate-100 flex flex-col gap-1.5 px-1">
+                  <div className="pt-2 mt-1 border-t border-slate-100 flex items-center justify-between px-1">
                     <button
-                      onClick={() => {
-                        const newUrl = prompt('Digite a URL da sua nova foto de perfil (Avatar):', currentUser.avatarUrl || '');
-                        if (newUrl !== null) {
-                          const updated = { ...currentUser, avatarUrl: newUrl.trim() || currentUser.avatarUrl };
-                          storageService.saveUsuario(updated);
-                          onUserChange(updated);
-                          setShowUserMenu(false);
-                          onRefresh();
-                        }
-                      }}
-                      className="w-full text-left text-xs text-blue-800 hover:bg-blue-50 px-2 py-1.5 rounded-lg font-medium transition-colors flex items-center gap-1.5"
+                      onClick={handleResetData}
+                      className="flex items-center gap-1 text-[11px] text-slate-500 hover:text-red-600 transition-colors p-1"
+                      title="Restaurar dados iniciais"
                     >
-                      <span>📷 Alterar Minha Foto de Perfil</span>
+                      <RotateCcw className="w-3.5 h-3.5" />
+                      <span>Restaurar Base</span>
                     </button>
-
-                    <div className="flex items-center justify-between pt-1 border-t border-slate-100">
-                      <button
-                        onClick={handleResetData}
-                        className="flex items-center gap-1 text-[11px] text-slate-500 hover:text-red-600 transition-colors p-1"
-                        title="Restaurar dados iniciais"
-                      >
-                        <RotateCcw className="w-3.5 h-3.5" />
-                        <span>Restaurar Base</span>
-                      </button>
-                      {resetSuccess && (
-                        <span className="text-[11px] text-emerald-600 font-medium">
-                          Dados restaurados!
-                        </span>
-                      )}
-                    </div>
+                    {resetSuccess && (
+                      <span className="text-[11px] text-emerald-600 font-medium">
+                        Dados restaurados!
+                      </span>
+                    )}
                   </div>
                 </div>
               )}

@@ -358,20 +358,12 @@ export const AdminView: React.FC<AdminViewProps> = ({
                   <th className="px-4 py-3 text-right">Ações</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+               <tbody className="divide-y divide-slate-100">
                 {usuarios.map(u => (
                   <tr key={u.id} className="hover:bg-slate-50 transition-colors">
-                    <td className="px-4 py-3.5 flex items-center gap-3">
-                      <img
-                        src={u.avatarUrl || 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=150'}
-                        alt={u.nome}
-                        className="w-9 h-9 rounded-lg object-cover ring-1 ring-slate-200"
-                        referrerPolicy="no-referrer"
-                      />
-                      <div>
-                        <div className="font-bold text-slate-900">{u.nome}</div>
-                        <p className="text-[11px] text-slate-500">{u.email}</p>
-                      </div>
+                    <td className="px-4 py-3.5">
+                      <div className="font-bold text-slate-900">{u.nome}</div>
+                      <p className="text-[11px] text-slate-500">{u.email}</p>
                     </td>
                     <td className="px-4 py-3.5 text-slate-700">{u.cargo}</td>
                     <td className="px-4 py-3.5">
@@ -450,15 +442,6 @@ export const AdminView: React.FC<AdminViewProps> = ({
                       required
                       value={editingUsuario.cargo}
                       onChange={e => setEditingUsuario({ ...editingUsuario, cargo: e.target.value })}
-                      className="w-full px-3 py-2 border border-slate-300 rounded-xl"
-                    />
-                  </div>
-                  <div>
-                    <label className="block font-medium text-slate-700 mb-1">URL da Foto (Avatar)</label>
-                    <input
-                      type="text"
-                      value={editingUsuario.avatarUrl || ''}
-                      onChange={e => setEditingUsuario({ ...editingUsuario, avatarUrl: e.target.value })}
                       className="w-full px-3 py-2 border border-slate-300 rounded-xl"
                     />
                   </div>

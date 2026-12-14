@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { X, UserPlus, Save, AlertCircle, Building2, BookOpen, UserCheck, MapPin, Phone, Mail, User } from 'lucide-react';
+import { X, UserPlus, Save, AlertCircle, Building2, BookOpen, UserCheck, MapPin, Phone, Mail, User, Camera, Upload } from 'lucide-react';
 import { Atendido, Colaborador, ProgramaEducacional, TurmaSala, PeriodoCurso, ProgramaParticipante } from '../../types';
 import { storageService } from '../../services/storageService';
 
@@ -26,6 +26,7 @@ export const AtendidoFormModal: React.FC<AtendidoFormModalProps> = ({
   const [dataNascimento, setDataNascimento] = useState('');
   const [telefone, setTelefone] = useState('');
   const [email, setEmail] = useState('');
+  const [fotoUrl, setFotoUrl] = useState('');
   
   // Endereço
   const [logradouro, setLogradouro] = useState('');
@@ -58,6 +59,7 @@ export const AtendidoFormModal: React.FC<AtendidoFormModalProps> = ({
         setDataNascimento(atendidoToEdit.dataNascimento);
         setTelefone(atendidoToEdit.telefone);
         setEmail(atendidoToEdit.email || '');
+        setFotoUrl(atendidoToEdit.fotoUrl || '');
         setLogradouro(atendidoToEdit.endereco.logradouro);
         setNumero(atendidoToEdit.endereco.numero);
         setComplemento(atendidoToEdit.endereco.complemento || '');
@@ -77,6 +79,7 @@ export const AtendidoFormModal: React.FC<AtendidoFormModalProps> = ({
         setDataNascimento('2008-01-01');
         setTelefone('(11) 9');
         setEmail('');
+        setFotoUrl('');
         setLogradouro('');
         setNumero('');
         setComplemento('');
@@ -116,6 +119,17 @@ export const AtendidoFormModal: React.FC<AtendidoFormModalProps> = ({
     }
   };
 
+  const handlePhotoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setFotoUrl(reader.result as string);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!nomeCompleto.trim() || !cpf.trim()) {
@@ -149,7 +163,7 @@ export const AtendidoFormModal: React.FC<AtendidoFormModalProps> = ({
       colaboradorIndicouId: colaboradorId || (colaboradores[0]?.id || 'colab-1'),
       colaboradorIndicouNome: selectedColab?.nome || 'Prof. Roberto Silveira',
       colaboradorIndicouCargo: selectedColab?.cargo || 'Instrutor',
-      fotoUrl: atendidoToEdit?.fotoUrl || `https://images.unsplash.com/photo-${1530000000000 + Math.floor(Math.random() * 100000)}?w=150&auto=format&fit=crop&q=80`,
+      fotoUrl: fotoUrl.trim() || atendidoToEdit?.fotoUrl || 'https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?w=150',
       avaliacaoSocial: atendidoToEdit?.avaliacaoSocial,
       totalDoacoesRecebidas: atendidoToEdit?.totalDoacoesRecebidas || 0,
       ultimaDoacaoData: atendidoToEdit?.ultimaDoacaoData,
@@ -174,7 +188,7 @@ export const AtendidoFormModal: React.FC<AtendidoFormModalProps> = ({
                 {atendidoToEdit ? 'Editar Cadastro do Atendido' : 'Cadastrar Novo Atendido'}
               </h3>
               <p className="text-xs text-blue-200">
-                CAMP Santo André • Módulo 1 (Dados Pessoais, Educacionais e Indicação)
+                CAMP Santo André • Módulo 1 (Dados Pessoais, Foto e Indicação)
               </p>
             </div>
           </div>
@@ -195,13 +209,50 @@ export const AtendidoFormModal: React.FC<AtendidoFormModalProps> = ({
             </div>
           )}
 
-          {/* Section 1: Dados Pessoais */}
+          {/* Section 1: Dados Pessoais & Foto */}
           <div>
             <div className="flex items-center gap-2 pb-2 mb-3 border-b border-slate-200">
               <User className="w-4 h-4 text-blue-700" />
               <h4 className="text-xs font-bold text-slate-800 uppercase tracking-wider">
-                1. Dados Pessoais do Atendido
+                1. Dados Pessoais e Foto do Atendido
               </h4>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs items-center mb-4 p-4 bg-slate-50 rounded-xl border border-slate-200">
+              <div className="flex items-center gap-3">
+                <img
+                  src={fotoUrl || 'https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?w=150'}
+                  alt="Preview"
+                  className="w-16 h-16 rounded-xl object-cover ring-2 ring-blue-900/20 shadow-sm"
+                  referrerPolicy="no-referrer"
+                />
+                <div>
+                  <p className="font-bold text-slate-800">Foto do Jovem</p>
+                  <p className="text-[11px] text-slate-500">Envie um arquivo ou informe a URL</p>
+                </div>
+              </div>
+
+              <div className="sm:col-span-2 space-y-2">
+                <div>
+                  <label className="block font-medium text-slate-700 mb-1">Fazer Upload de Imagem</label>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={handlePhotoUpload}
+                    className="w-full text-xs text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-blue-50 file:text-blue-900 hover:file:bg-blue-100 cursor-pointer"
+                  />
+                </div>
+                <div>
+                  <label className="block font-medium text-slate-700 mb-1">Ou cole a URL da Foto</label>
+                  <input
+                    type="text"
+                    value={fotoUrl}
+                    onChange={e => setFotoUrl(e.target.value)}
+                    placeholder="https://exemplo.com/foto.jpg"
+                    className="w-full px-3 py-1.5 border border-slate-300 rounded-lg bg-white"
+                  />
+                </div>
+              </div>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 text-xs">
